@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>People Skills: Hard Mode</title>
+  <style>
+    :root {
+      --bg: #F8F8F8;
+      --surface: #FFFFFF;
+      --surface-alt: #F0F0F0;
+      --text: #1A1A1A;
+      --text-muted: #666666;
+      --border: rgba(0,0,0,0.09);
+      --border-mid: rgba(0,0,0,0.18);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.1);
+      --master: #9A7200;
+      --master-bg: rgba(154,114,0,0.1);
+      --master-border: rgba(154,114,0,0.35);
+      --good: #1A7848;
+      --good-bg: rgba(26,120,72,0.1);
+      --good-border: rgba(26,120,72,0.35);
+      --neutral: #1A5A98;
+      --neutral-bg: rgba(26,90,152,0.1);
+      --neutral-border: rgba(26,90,152,0.35);
+      --poor: #C02828;
+      --poor-bg: rgba(192,40,40,0.1);
+      --poor-border: rgba(192,40,40,0.35);
+      --lv1: #1A7848;
+      --lv2: #9A7200;
+      --lv3: #C02828;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.65; font-size: 16px; }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .wrap { max-width: 660px; margin: 0 auto; padding: 0 20px 100px; }
+
+    /* ── Topbar ── */
+    .topbar { position: sticky; top: 0; z-index: 50; background: rgba(248,248,248,0.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; }
+    .topbar-logo { font-size: 17px; font-weight: 800; letter-spacing: -0.3px; color: var(--text); }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .level-chip { border: 1.5px solid var(--border-mid); border-radius: 20px; padding: 4px 11px; font-size: 15px; font-weight: 700; color: var(--text); background: var(--surface-alt); }
+    .score-num { font-size: 16px; font-weight: 800; color: var(--master); }
+
+    /* ── Home ── */
+    .home-hero { text-align: center; padding: 52px 0 28px; }
+    .home-emblem { display: inline-block; font-size: 64px; margin-bottom: 16px; line-height: 1; }
+    .home-hero h1 { font-size: 32px; font-weight: 900; letter-spacing: -1px; margin-bottom: 6px; }
+    .home-hero h1 em { font-style: normal; background: linear-gradient(135deg, #E84A4A, #E8A030); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .home-subtitle { font-size: 18px; font-weight: 700; color: #666666; margin-bottom: 10px; letter-spacing: 0.3px; }
+    .home-tagline { font-size: 16px; color: #666666; max-width: 380px; margin: 0 auto 14px; line-height: 1.6; }
+    .home-disclaimer { display: inline-block; font-size: 15px; color: #666666; border: 1px solid var(--border-mid); border-radius: 8px; padding: 5px 13px; margin-bottom: 26px; }
+    .primary-btn { display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #C83030, #E8601A); color: white; border: none; border-radius: var(--radius); padding: 16px 30px; font-size: 17px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+    .primary-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(200,48,48,0.4); }
+
+    /* ── Home type cards ── */
+    .types-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 32px 0 8px; }
+    .type-home-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 18px; cursor: pointer; transition: all 0.18s; display: flex; align-items: center; gap: 12px; }
+    .type-home-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--border-mid); }
+    .thc-emoji { font-size: 28px; flex-shrink: 0; }
+    .thc-body { flex: 1; min-width: 0; }
+    .thc-name { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .thc-sub { font-size: 15px; color: var(--text-muted); }
+    .thc-arrow { font-size: 16px; color: var(--text-muted); flex-shrink: 0; }
+    .home-footnote { font-size: 15px; color: #666666; text-align: center; margin-top: 8px; }
+
+    /* ── Map ── */
+    .map-header { padding: 28px 0 18px; }
+    .map-header h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.4px; margin-bottom: 5px; color: var(--text); }
+    .map-header p { font-size: 16px; color: var(--text-muted); }
+    .progress-row { display: flex; align-items: center; gap: 10px; margin: 14px 0 18px; background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .pr-label { font-size: 15px; font-weight: 600; color: var(--text); flex: 1; }
+    .pr-score { font-size: 19px; font-weight: 900; color: var(--master); }
+    .pr-bar-wrap { width: 90px; background: var(--border-mid); border-radius: 4px; height: 6px; }
+    .pr-bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, #C83030, #E8601A); transition: width 0.6s; }
+    .scenario-list { display: flex; flex-direction: column; gap: 12px; }
+    .sc-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 18px; cursor: pointer; transition: all 0.18s; display: flex; align-items: center; gap: 14px; }
+    .sc-card:hover:not(.locked) { border-color: var(--border-mid); transform: translateX(3px); box-shadow: var(--shadow); }
+    .sc-card.locked { opacity: 0.45; cursor: default; }
+    .sc-card.done { background: rgba(26,120,72,0.07); border-color: rgba(26,120,72,0.3); }
+    .sc-icon { width: 50px; height: 50px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+    .sc-body { flex: 1; min-width: 0; }
+    .sc-tags { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; flex-wrap: wrap; }
+    .sc-type-pill { font-size: 14px; font-weight: 800; letter-spacing: 0.2px; border-radius: 20px; padding: 2px 10px; }
+    .sc-diff { font-size: 15px; color: var(--text-muted); }
+    .sc-title { font-size: 17px; font-weight: 700; margin-bottom: 3px; color: var(--text); }
+    .sc-teaser { font-size: 15px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sc-end { font-size: 20px; flex-shrink: 0; }
+    .all-done-banner { background: linear-gradient(135deg, rgba(232,184,64,0.12), rgba(78,200,138,0.12)); border: 1px solid rgba(232,184,64,0.3); border-radius: var(--radius-sm); padding: 16px 20px; text-align: center; font-size: 16px; font-weight: 700; margin-bottom: 14px; color: var(--master); }
+
+    /* ── Play ── */
+    .play-nav { display: flex; align-items: center; gap: 10px; padding: 14px 0; }
+    .back-btn { background: none; border: 1.5px solid var(--border-mid); border-radius: 8px; padding: 7px 12px; font-size: 15px; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: all 0.15s; }
+    .back-btn:hover { border-color: var(--text-muted); color: var(--text); }
+    .play-title { font-size: 16px; font-weight: 700; flex: 1; color: var(--text); }
+    .story-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 16px; }
+    .story-banner { padding: 18px 20px; display: flex; align-items: center; gap: 14px; }
+    .char-avatar { width: 50px; height: 50px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+    .char-name { font-size: 17px; font-weight: 700; color: var(--text); }
+    .char-role { font-size: 15px; color: var(--text-muted); }
+    .story-text { padding: 18px 20px 20px; font-size: 17px; line-height: 1.75; white-space: pre-line; border-top: 1.5px solid var(--border); color: var(--text); }
+    .story-continue { width: 100%; background: none; border: none; border-top: 1.5px solid var(--border); padding: 15px; font-size: 16px; font-weight: 700; color: #C02828; cursor: pointer; transition: background 0.15s; }
+    .story-continue:hover { background: var(--surface-alt); }
+    .choice-heading { font-size: 17px; font-weight: 700; margin-bottom: 13px; color: var(--text); }
+    .choices-wrap { display: flex; flex-direction: column; gap: 10px; }
+    .choice-btn { background: var(--surface); border: 1.5px solid var(--border-mid); border-radius: var(--radius-sm); padding: 16px; text-align: left; font-size: 16px; line-height: 1.6; color: var(--text); cursor: pointer; transition: all 0.18s; display: flex; align-items: flex-start; gap: 10px; }
+    .choice-btn:hover { border-color: rgba(224,88,88,0.45); background: var(--surface-alt); transform: translateX(3px); }
+    .choice-letter { flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--border-mid); font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; color: var(--text-muted); margin-top: 1px; }
+    .choice-btn.reveal-master { border-color: var(--master-border); background: var(--master-bg); pointer-events: none; }
+    .choice-btn.reveal-good   { border-color: var(--good-border);   background: var(--good-bg);   pointer-events: none; }
+    .choice-btn.reveal-neutral{ border-color: var(--neutral-border); background: var(--neutral-bg); pointer-events: none; }
+    .choice-btn.reveal-poor   { border-color: var(--poor-border);   background: var(--poor-bg);   pointer-events: none; }
+    .choice-btn.faded { opacity: 0.22; pointer-events: none; }
+
+    /* ── Outcome ── */
+    .outcome-wrap { padding: 20px 0; }
+    .quality-banner { border-radius: var(--radius); padding: 18px 20px; display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+    .qb-icon { font-size: 30px; flex-shrink: 0; }
+    .qb-label { font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 2px; }
+    .qb-name { font-size: 21px; font-weight: 900; letter-spacing: -0.3px; }
+    .qb-pts { margin-left: auto; text-align: right; flex-shrink: 0; }
+    .qb-pts-num { font-size: 29px; font-weight: 900; letter-spacing: -0.5px; display: block; }
+    .qb-pts-label { font-size: 15px; font-weight: 600; }
+    .outcome-narrative { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 14px; font-size: 17px; line-height: 1.75; color: var(--text); }
+
+    /* ── Type Card (Outcome) ── */
+    .type-card { border-radius: var(--radius); border: 2px solid; overflow: hidden; margin-bottom: 14px; animation: cardUp 0.45s ease-out; }
+    @keyframes cardUp { from { opacity: 0; transform: translateY(16px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .tc-header { padding: 20px; display: flex; align-items: center; gap: 14px; }
+    .tc-emoji { font-size: 36px; flex-shrink: 0; }
+    .tc-eyebrow { font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 2px; }
+    .tc-title { font-size: 22px; font-weight: 900; letter-spacing: -0.3px; }
+    .tc-core { font-size: 16px; color: var(--text); margin-top: 4px; line-height: 1.55; }
+    .tc-levels { border-top: 1.5px solid; border-color: inherit; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+    .tc-levels-label { font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 2px; }
+    .tc-level-row { display: flex; align-items: flex-start; gap: 10px; }
+    .tc-level-dot { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 900; color: white; }
+    .tc-level-name { font-size: 16px; font-weight: 700; margin-bottom: 2px; }
+    .tc-level-desc { font-size: 15px; line-height: 1.55; color: var(--text); }
+    .tc-tactics { border-top: 1.5px solid; border-color: inherit; padding: 14px 20px; }
+    .tc-tactics-label { font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 10px; }
+    .tc-tactic-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tc-tactic-pill { background: rgba(0,0,0,0.07); border-radius: 20px; padding: 4px 12px; font-size: 15px; font-weight: 500; }
+    .tc-grid { display: grid; grid-template-columns: 1fr 1fr; border-top: 1.5px solid; border-color: inherit; }
+    .tc-fact { padding: 15px 18px; }
+    .tc-fact:first-child { border-right: 1.5px solid; border-color: inherit; }
+    .tc-fact-label { font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 4px; }
+    .tc-fact-val { font-size: 15px; line-height: 1.55; color: var(--text); }
+    .tc-examples { border-top: 1.5px solid; border-color: inherit; padding: 14px 20px; }
+    .tc-examples-label { font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 10px; }
+    .tc-ex-row { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 7px; flex-wrap: wrap; }
+    .tc-ex-kind { font-size: 15px; font-weight: 700; color: var(--text-muted); min-width: 60px; flex-shrink: 0; }
+    .tc-ex-tag { background: rgba(0,0,0,0.06); border: 1px solid var(--border-mid); border-radius: 20px; padding: 2px 11px; font-size: 15px; }
+    .lesson-box { background: var(--surface); border-radius: var(--radius-sm); border-left: 3px solid rgba(240,104,104,0.5); padding: 16px 18px; font-size: 16px; color: var(--text); line-height: 1.7; margin-bottom: 14px; }
+    .outcome-actions { display: flex; flex-direction: column; gap: 10px; }
+    .btn-primary { width: 100%; background: linear-gradient(135deg, #C83030, #E8601A); color: white; border: none; border-radius: var(--radius); padding: 17px; font-size: 17px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-secondary { width: 100%; background: none; border: 1.5px solid var(--border-mid); border-radius: var(--radius); padding: 15px; font-size: 16px; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: all 0.2s; }
+    .btn-secondary:hover { border-color: var(--text-muted); color: var(--text); background: var(--surface-alt); }
+
+    /* ── Complete ── */
+    .complete-hero { text-align: center; padding: 48px 0 28px; }
+    .complete-emo { font-size: 54px; display: block; margin-bottom: 14px; }
+    .complete-title { font-size: 26px; font-weight: 900; letter-spacing: -0.5px; margin-bottom: 6px; color: var(--text); }
+    .complete-sub { font-size: 17px; color: var(--text-muted); }
+    .pts-box { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 24px; text-align: center; margin-bottom: 14px; }
+    .pts-big { font-size: 52px; font-weight: 900; letter-spacing: -1.5px; color: var(--master); }
+    .pts-of { font-size: 16px; color: var(--text-muted); margin-top: 2px; }
+    .pts-rating { display: inline-block; margin-top: 12px; border-radius: 20px; padding: 5px 16px; font-size: 15px; font-weight: 700; }
+    .unlocked-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 14px; }
+    .unlocked-label { font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); margin-bottom: 14px; }
+    .unlocked-type { display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: 10px; }
+    .ut-emoji { font-size: 30px; flex-shrink: 0; }
+    .ut-name { font-size: 17px; font-weight: 700; }
+    .ut-sub { font-size: 15px; color: var(--text-muted); }
+
+    /* ── Popover ── */
+    .popover-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 100; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(4px); }
+    .popover-overlay.open { display: flex; animation: fadeIn 0.2s ease-out; }
+    .popover-box { background: var(--surface); border-radius: var(--radius); max-width: 420px; width: 100%; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.2); animation: popIn 0.22s ease-out; max-height: 86vh; overflow-y: auto; }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.94) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    .pop-header { padding: 20px; display: flex; align-items: center; gap: 14px; position: relative; }
+    .pop-close-x { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 50%; background: rgba(0,0,0,0.15); border: none; color: rgba(0,0,0,0.7); font-size: 18px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.15s; }
+    .pop-close-x:hover { background: rgba(0,0,0,0.25); color: #18161E; }
+    .pop-emoji { font-size: 36px; flex-shrink: 0; }
+    .pop-eyebrow { font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 2px; }
+    .pop-title { font-size: 23px; font-weight: 900; letter-spacing: -0.3px; color: var(--text); }
+    .pop-section { padding: 16px 20px; border-top: 1px solid var(--border); }
+    .pop-section-label { font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 10px; }
+    .pop-level-row { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+    .pop-level-row:last-child { margin-bottom: 0; }
+    .pop-level-dot { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 900; color: white; }
+    .pop-level-name { font-size: 16px; font-weight: 700; margin-bottom: 2px; color: var(--text); }
+    .pop-level-desc { font-size: 15px; line-height: 1.55; color: var(--text); }
+    .pop-tactics { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pop-tactic { background: rgba(0,0,0,0.07); border-radius: 20px; padding: 3px 11px; font-size: 15px; }
+    .tactic-def { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; background: rgba(0,0,0,0.04); border-left: 2px solid var(--border-mid); border-radius: 6px; margin-top: 10px; }
+    .tactic-def-name { font-size: 15px; font-weight: 700; color: var(--text); }
+    .tactic-def-text { font-size: 15px; color: var(--text); line-height: 1.6; }
+    .reset-row { text-align: center; padding: 24px 0 8px; }
+    .reset-btn { background: none; border: 1px solid rgba(240,104,104,0.35); border-radius: 8px; padding: 8px 18px; font-size: 14px; font-weight: 600; color: var(--poor); cursor: pointer; transition: all 0.15s; opacity: 0.7; }
+    .reset-btn:hover { opacity: 1; border-color: var(--poor); background: rgba(240,104,104,0.08); }
+    .pop-text { font-size: 16px; line-height: 1.6; color: var(--text); }
+    .pop-ex-row { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 7px; flex-wrap: wrap; }
+    .pop-ex-row:last-child { margin-bottom: 0; }
+    .pop-ex-kind { font-size: 15px; font-weight: 700; color: var(--text-muted); min-width: 60px; flex-shrink: 0; }
+    .pop-ex-tag { background: rgba(0,0,0,0.06); border: 1px solid var(--border-mid); border-radius: 20px; padding: 2px 11px; font-size: 15px; }
+    .ex-stack { display: inline-flex; flex-direction: column; background: rgba(0,0,0,0.05); border: 1px solid var(--border-mid); border-radius: 10px; padding: 5px 12px; gap: 1px; }
+    .ex-name { font-size: 15px; font-weight: 600; color: var(--text); }
+    .ex-film { font-size: 14px; color: var(--text-muted); }
+    .pop-close { width: 100%; background: none; border: none; border-top: 1px solid var(--border); padding: 15px; font-size: 16px; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: background 0.15s; }
+    .pop-close:hover { background: var(--surface-alt); color: var(--text); }
+
+    .fade-in { animation: fadeIn 0.3s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 480px) {
+      .tc-grid { grid-template-columns: 1fr; }
+      .tc-fact:first-child { border-right: none; border-bottom: 1.5px solid; border-color: inherit; }
+      .types-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="topbar" class="topbar" style="display:none;">
+  <span class="topbar-logo">⭐ People Skills</span>
+  <div class="topbar-right">
+    <span class="level-chip" id="tb-level">Civilian</span>
+    <span class="score-num" id="tb-score">0 pts</span>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="screen-home" class="screen active">
+  <div class="wrap">
+    <div class="home-hero">
+      <div class="home-emblem">⭐</div>
+      <h1>People <em>Skills</em></h1>
+      <p class="home-subtitle">Hard Mode</p>
+      <p class="home-tagline">The hardest people to navigate. Learn to recognize them, understand why they do what they do, and survive the ride.</p>
+      <p class="home-disclaimer">⚠️ Educational awareness tool — not a clinical diagnostic resource</p>
+      <button class="primary-btn" onclick="showMap()">Start Training →</button>
+    </div>
+    <div class="types-grid" id="typesGrid"></div>
+    <p class="home-footnote">5 types · 3 levels each · tap any type to explore</p>
+  </div>
+</div>
+
+<!-- MAP -->
+<div id="screen-map" class="screen">
+  <div class="wrap">
+    <div class="map-header">
+      <button class="back-btn" onclick="showScreen('screen-home')" style="margin-bottom:14px;">← Home</button>
+      <h2>Choose a Scenario</h2>
+      <p>Navigate a situation, then unlock the type card behind the person you just faced.</p>
+      <div class="progress-row">
+        <span class="pr-label" id="map-level-label">Civilian</span>
+        <span class="pr-score" id="map-score">0 pts</span>
+        <div class="pr-bar-wrap"><div class="pr-bar-fill" id="map-bar" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="scenario-list" id="scenarioList"></div>
+    <div class="reset-row">
+      <button class="reset-btn" onclick="confirmReset()">Reset all progress</button>
+    </div>
+  </div>
+</div>
+
+<!-- PLAY -->
+<div id="screen-play" class="screen">
+  <div class="wrap">
+    <div class="play-nav">
+      <button class="back-btn" onclick="showMap()">← Map</button>
+      <span class="play-title" id="play-title"></span>
+    </div>
+    <div id="play-content" class="fade-in"></div>
+  </div>
+</div>
+
+<!-- OUTCOME -->
+<div id="screen-outcome" class="screen">
+  <div class="wrap">
+    <div class="play-nav">
+      <button class="back-btn" onclick="showMap()">← Map</button>
+      <span class="play-title" id="outcome-title"></span>
+    </div>
+    <div id="outcome-content" class="outcome-wrap fade-in"></div>
+  </div>
+</div>
+
+<!-- COMPLETE -->
+<div id="screen-complete" class="screen">
+  <div class="wrap"><div id="complete-content" class="fade-in"></div></div>
+</div>
+
+<!-- POPOVER -->
+<div class="popover-overlay" id="popoverOverlay" onclick="closePopover(event)">
+  <div class="popover-box" id="popoverBox"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// TYPE DATA
+// ═══════════════════════════════════════
+const TACTIC_DEFS = {
+  'DARVO': 'Deny, Attack, Reverse Victim & Offender — when confronted, they deny the behaviour, attack the person confronting them, then flip the narrative to make themselves the real victim.'
+};
+
+const TYPES = {
+  narcissist: {
+    id:'narcissist', name:'The Narcissist', emoji:'🪞',
+    color:'#C8365A', light:'rgba(200,54,90,0.18)', border:'rgba(200,54,90,0.4)',
+    group:'Cluster B · NPD',
+    core:'Fragile ego masked by grandiosity. Requires constant validation. Any threat to their self-image triggers disproportionate retaliation.',
+    tactics:['Love Bombing','Gaslighting','DARVO','Triangulation','Silent Treatment','Hoovering','Flying Monkeys'],
+    works:'Gray Rock — become uninteresting. Never JADE (Justify, Argue, Defend, Explain). Set written specific limits. Never argue about their intent.',
+    escalates:'Public confrontation, withdrawing attention without warning, winning an argument in front of others, allying with someone they dislike',
+    levels:[
+      {level:1, name:'The Ego', color:'var(--lv1)', desc:'Needs to be right. Dismisses criticism. Subtly puts others down. High confidence shading into entitlement. Still functional.'},
+      {level:2, name:'The User', color:'var(--lv2)', desc:'Clear lack of empathy. Uses people for gain. Devaluation cycles begin. Grudges held permanently. Accountability is never theirs.'},
+      {level:3, name:'NPD', color:'var(--lv3)', desc:'Full clinical Narcissistic Personality Disorder. Love bombing then discard. DARVO when confronted. Gaslighting as reflex. No self-awareness, ever.'},
+    ],
+    examples:{
+      real:{m:'Jordan Belfort (The Wolf of Wall Street)', f:'Elizabeth Holmes (Theranos)'},
+      fictional:{m:'Gaston — Beauty and the Beast', f:'Evil Queen — Snow White'},
+    },
+  },
+  psychopath: {
+    id:'psychopath', name:'The Psychopath', emoji:'🎭',
+    color:'#3A70B0', light:'rgba(58,112,176,0.18)', border:'rgba(58,112,176,0.4)',
+    group:'Dark Triad · PCL-R',
+    core:'No genuine empathy or remorse. Predatory charm calibrated for each target. Patient, organized long-game. The mask never slips — until after they\'ve got what they need.',
+    tactics:['Mirroring','Manufactured Scarcity','Strategic Vulnerability','Pity Play','The Long Con','Compartmentalization'],
+    works:'Trust actions over time, not words. Watch for story inconsistencies. Notice if they\'re ever genuinely inconvenienced by your needs. Quiet exits only — never announce your departure.',
+    escalates:'Confronting them with proof of lies, appealing to their conscience, threatening their reputation before you\'ve left safely',
+    levels:[
+      {level:1, name:'The Charmer', color:'var(--lv1)', desc:'Magnetic. Reads people instantly. Bends rules without guilt. Functional social mask. Low empathy but high charm. Gets away with a lot.'},
+      {level:2, name:'The Predator', color:'var(--lv2)', desc:'Calculated exploitation. Compartmentalized lives. Patient long-game. Targets chosen, not stumbled upon. You feel special because that\'s the point.'},
+      {level:3, name:'Clinical Psychopath', color:'var(--lv3)', desc:'PCL-R 30+. No remorse, no genuine attachment. You are a resource or an obstacle. Everything has been calculated from the start.'},
+    ],
+    examples:{
+      real:{m:'Ted Bundy', f:'Elizabeth Báthory (1560–1614)'},
+      fictional:{m:'Voldemort — Harry Potter', f:'Bellatrix Lestrange — Harry Potter'},
+    },
+  },
+  sociopath: {
+    id:'sociopath', name:'The Sociopath', emoji:'🌪️',
+    color:'#C86820', light:'rgba(200,104,32,0.18)', border:'rgba(200,104,32,0.4)',
+    group:'Dark Triad · ASPD',
+    core:'Impulsive, volatile, environmentally shaped. More reactive than a psychopath. Unpredictability itself is the control mechanism. Erratic aggression replaces patient strategy.',
+    tactics:['Reactive Intimidation','Victim Framing','Exploiting Rescuers','Volatility as Control','False Agreements'],
+    works:'Extreme consistency on your end. Never offer rescue or second chances — they read it as leverage. Exit via boredom, not confrontation.',
+    escalates:'Calling out inconsistency in real time, issuing ultimatums you won\'t follow through on, letting them know you\'re afraid',
+    levels:[
+      {level:1, name:'The Rebel', color:'var(--lv1)', desc:'Impulsive, reactive, rules simply don\'t apply. Everything is justified. Responsibility always belongs to someone else.'},
+      {level:2, name:'The Chaos Agent', color:'var(--lv2)', desc:'Explosive volatility. Victim framing at every turn. Exploits anyone who tries to help. Unpredictability is deliberate control.'},
+      {level:3, name:'ASPD', color:'var(--lv3)', desc:'Full Antisocial Personality Disorder. Chronic exploitation, erratic aggression, zero remorse. The pattern holds across every relationship, every year.'},
+    ],
+    examples:{
+      real:{m:'Charles Manson', f:'Bonnie Parker (1910–1934)'},
+      fictional:{m:'Draco Malfoy — Harry Potter', f:'Cruella De Vil — 101 Dalmatians'},
+    },
+  },
+  machiavellian: {
+    id:'machiavellian', name:'The Machiavellian', emoji:'♟️',
+    color:'#4A8A4A', light:'rgba(74,138,74,0.18)', border:'rgba(74,138,74,0.4)',
+    group:'Dark Triad · Machiavellianism',
+    core:'Cold, strategic, long-horizon. Uses people as instruments. Calculated rather than emotional. Leaves no fingerprints. The damage only becomes visible months later.',
+    tactics:['Information Asymmetry','Strategic Flattery','Alliance Building','Manufactured Obligations','Plausible Deniability'],
+    works:'Keep your cards close. Document agreements — never rely on verbal. Know their interests. Respond to clear self-interest. Never expose their game publicly.',
+    escalates:'Exposing them publicly, refusing without an alternative they can use, visibly allying with their rivals',
+    levels:[
+      {level:1, name:'The Politician', color:'var(--lv1)', desc:'Reads power dynamics expertly. Strategic flattery. Never reveals their real position until they\'ve fully mapped yours.'},
+      {level:2, name:'The Architect', color:'var(--lv2)', desc:'Builds alliances against specific targets. Information extracted and weaponized. You owe them things you never agreed to.'},
+      {level:3, name:'The Puppet Master', color:'var(--lv3)', desc:'Orchestrates everything from shadows. Fingerprints on nothing, impact on everything. By the time you understand what happened, the game is over.'},
+    ],
+    examples:{
+      real:{m:'J. Edgar Hoover', f:'Catherine de\' Medici (historical)'},
+      fictional:{m:'Lucius Malfoy — Harry Potter', f:'Miranda Priestly — The Devil Wears Prada'},
+    },
+  },
+  drain: {
+    id:'drain', name:'The Energy Vampire', emoji:'🩸',
+    color:'#8A4ABE', light:'rgba(138,74,190,0.18)', border:'rgba(138,74,190,0.4)',
+    group:'Cluster B · HPD / Energy Vampire',
+    core:'Relationships are fuel. Attention, validation, and rescue are survival needs. Usually unaware of the damage they cause. The crisis is always real to them — but always yours to solve.',
+    tactics:['Chronic Victimhood','Emotional Dumping','Manufactured Crises','Guilt-Tripping','Never Reciprocating'],
+    works:'Set time limits before conversations start. Redirect to solutions, not sympathy. Reduce availability gradually. Your needs are allowed to exist.',
+    escalates:'Open-ended availability, responding to every crisis, trying to fix them, saying yes when you mean no',
+    levels:[
+      {level:1, name:'The Needy', color:'var(--lv1)', desc:'Constant reassurance-seeking. Struggles to function alone. Guilts you for having limits or not being available.'},
+      {level:2, name:'The Drama Magnet', color:'var(--lv2)', desc:'Every week is a crisis. Your problems never get airtime. Emotions are theatrical and demand your full, immediate attention.'},
+      {level:3, name:'Histrionic (HPD)', color:'var(--lv3)', desc:'Identity built entirely on being the star or the victim. Relationships are fuel. Discomfort without an audience is unbearable.'},
+    ],
+    examples:{
+      real:{m:'Dudley Dursley — Harry Potter', f:'Moaning Myrtle — Harry Potter'},
+      fictional:{m:'Gollum — Lord of the Rings', f:'Scarlett O\'Hara — Gone with the Wind'},
+    },
+  },
+};
+
+const LEVELS = [
+  {min:0,    name:'Civilian',         next:150},
+  {min:150,  name:'Pattern Spotter',  next:400},
+  {min:400,  name:'Red Flag Reader',  next:750},
+  {min:750,  name:'Boundary Setter',  next:1200},
+  {min:1200, name:'Chaos Navigator',  next:1800},
+  {min:1800, name:'Hard Mode Master', next:Infinity},
+];
+
+// ═══════════════════════════════════════
+// SCENARIOS
+// ═══════════════════════════════════════
+const SCENARIOS = [
+
+  // ── Narcissist: The Spotlight Thief ────────────────
+  {
+    id:'spotlight', typeId:'narcissist', difficulty:2,
+    setting:'work', settingEmoji:'💼',
+    title:'The Spotlight Thief',
+    teaser:'Your colleague presents your ideas in the team meeting — without crediting you once.',
+    nodes:{
+      start:{type:'story', character:{name:'Morgan',role:'Your colleague',emoji:'🪞'},
+        text:`The slides look familiar. The framework Morgan is presenting — the one the team is nodding at, the one your manager is leaning forward for — you wrote it. It's in a Slack thread from last Tuesday, in a doc you shared with the whole team.
+
+Morgan hasn't mentioned your name once.
+
+"This approach really reframes how we think about the problem," your manager says.
+
+Morgan smiles. "I've been sitting with this for a while."
+
+You are sitting three seats away.`,
+        nextNodeId:'choice1'},
+      choice1:{type:'choice', prompt:'What do you do?',
+        choices:[
+          {id:'a',text:'"I want to add some context — this came from the proposal I shared last Tuesday."',next:'outcome_a',quality:'good',points:80},
+          {id:'b',text:'Say nothing now. Document the full timeline and bring it to your manager privately afterward.',next:'outcome_b',quality:'master',points:150},
+          {id:'c',text:'"That\'s actually my work." Say it directly, in the room, right now.',next:'outcome_c',quality:'poor',points:0},
+          {id:'d',text:'Message Morgan privately during the meeting: "Hey — that\'s from my proposal. Can you credit me?"',next:'outcome_d',quality:'neutral',points:30},
+        ]},
+      outcome_a:{type:'outcome',quality:'good',points:80,
+        narrative:'Morgan\'s jaw tightens briefly. "Oh — yes, I was building on the team\'s work, of course." Your manager looks between you two and says "Good, good." You\'ve claimed the record. Morgan will not forget this. For now, it\'s the right call.',
+        lesson:'Correcting the record calmly is better than silence. The downside: a narcissist who\'s been redirected publicly will devalue you and look for the next opportunity. You won the moment but created an enemy. Document from here on.'},
+      outcome_b:{type:'outcome',quality:'master',points:150,
+        narrative:'After the meeting, you pull up the Slack thread, the doc, the timestamps. You send a calm, fact-only message to your manager: "I wanted to flag that the framework from today\'s presentation came from this proposal — here\'s the original thread." Your manager responds within an hour. Morgan gets a private conversation. You were never in the room.',
+        lesson:'Narcissists thrive on DARVO — they can\'t reverse victim-and-offender if there\'s no confrontation to reframe. Presenting evidence privately to the right person, documented and after the fact, removes their leverage completely. The audience they needed to perform for isn\'t there.'},
+      outcome_c:{type:'outcome',quality:'poor',points:0,
+        narrative:'Morgan\'s expression changes instantly. "I... didn\'t realize I needed to footnote every Slack message. I thought we were building together as a team." Two people in the room nod. Your manager looks uncomfortable. You are now the aggressor in a story you didn\'t start.',
+        lesson:'DARVO (Deny, Attack, Reverse Victim and Offender) is the narcissist\'s automatic response to public confrontation. By the time they\'re done, they\'re the wounded collaborator and you\'re the hostile teammate who can\'t share credit. Public confrontation almost always loses.'},
+      outcome_d:{type:'outcome',quality:'neutral',points:30,
+        narrative:'Morgan glances at their phone. No response during the meeting. Afterward: "I was synthesizing the team\'s thinking — I didn\'t think of it as your proposal specifically." Your manager moves on. The moment is gone.',
+        lesson:'Mid-meeting private messages give a narcissist time to construct a response while you\'re still trapped in the room. The synthesis defense is already loaded. The moment passed without a record.'},
+    },
+    startNode:'start',
+  },
+
+  // ── Energy Vampire: 5 AM Again ─────────────────────
+  {
+    id:'five_am', typeId:'drain', difficulty:1,
+    setting:'friendship', settingEmoji:'☕',
+    title:'5 AM Again',
+    teaser:'It\'s the fifth call this week. It\'s almost midnight. Jamie is in crisis — again.',
+    nodes:{
+      start:{type:'story', character:{name:'Jamie',role:'Your close friend',emoji:'🩸'},
+        text:`It's 11:52pm. Your phone lights up. Jamie.
+
+This is the fifth call this week. Monday it was the landlord. Wednesday, their ex sent a text. Thursday, a situation at work. You're not sure what tonight's crisis is, but you feel a dull dread before you even pick up.
+
+The calls run long. 90 minutes is a short one. You have an early meeting tomorrow.
+
+You care about Jamie — that part is real. But lately you've started to wonder when you last talked about anything that wasn't Jamie's emergency.`,
+        nextNodeId:'choice1'},
+      choice1:{type:'choice', prompt:'What do you do?',
+        choices:[
+          {id:'a',text:'Answer and engage fully — Jamie needs you.',next:'outcome_a',quality:'poor',points:0},
+          {id:'b',text:'Don\'t answer. Text: "Hey, I\'m already in bed — can we talk tomorrow? I\'m here for you."',next:'outcome_b',quality:'master',points:150},
+          {id:'c',text:'Answer, but say upfront: "I have 15 minutes before I need to sleep."',next:'outcome_c',quality:'good',points:80},
+          {id:'d',text:'Don\'t answer and don\'t text — you just need to disappear.',next:'outcome_d',quality:'neutral',points:30},
+        ]},
+      outcome_a:{type:'outcome',quality:'poor',points:0,
+        narrative:'It\'s 1:48am when you hang up. Jamie\'s crisis resolved about 40 minutes ago but the conversation kept going. You\'re tired, slightly resentful, and dreading tomorrow. Jamie texts: "you\'re the only one who gets me." You feel guilty for how hollow that sounds.',
+        lesson:'Full availability without limits trains the cycle. For an energy vampire, an open-ended yes confirms that your time and energy are theirs on demand. The resentment you feel is data: your needs are being consistently deprioritized. That\'s not sustainable friendship — that\'s a supply chain.'},
+      outcome_b:{type:'outcome',quality:'master',points:150,
+        narrative:'Jamie texts back immediately: "oh ok." Then nothing. You feel a flicker of guilt. By morning, there\'s a longer message: "I was really struggling last night but I ended up calling my therapist. I think I actually needed that." You call back over lunch. It\'s a real conversation.',
+        lesson:'A written limit ("I\'m in bed") is clearer than a verbal one that can be negotiated in real time. You didn\'t abandon Jamie — you redirected them toward resources that could actually help. The guilt you felt was the pattern defending itself, not evidence you did something wrong.'},
+      outcome_c:{type:'outcome',quality:'good',points:80,
+        narrative:'You answer. Jamie launches in. At the 15-minute mark you say "I really need to sleep — let\'s continue tomorrow." Jamie says "just five more minutes" twice. You\'re off the phone at 12:40am. Better, but the limit got soft.',
+        lesson:'Setting a time limit is better than no limit. The gap: energy vampires are skilled at gentle extensions — "just five more minutes" is the foot in the door. Written limits ("I\'m in bed, talk tomorrow") are harder to negotiate than spoken ones delivered in real time.'},
+      outcome_d:{type:'outcome',quality:'neutral',points:30,
+        narrative:'You protect your night. By morning, three texts from Jamie escalate in urgency. The last one: "I guess you just don\'t care anymore." You spend your commute feeling like a bad person.',
+        lesson:'Silence without explanation creates narrative space for the energy vampire to fill with guilt. You protected your evening — which was right — but the missing piece was a brief, warm acknowledgment. No answer + no text = abandonment in their internal story.'},
+    },
+    startNode:'start',
+  },
+
+  // ── Psychopath: The Mirror (BRANCHING) ─────────────
+  {
+    id:'the_mirror', typeId:'psychopath', difficulty:3,
+    setting:'work', settingEmoji:'💼',
+    title:'The Mirror',
+    teaser:'You\'ve never connected with someone this quickly. Something just went wrong.',
+    nodes:{
+      start:{type:'story', character:{name:'Reese',role:'Your new colleague',emoji:'🎭'},
+        text:`Reese joined the team three months ago. You've never connected with someone this fast.
+
+They remembered your coffee order after one conversation. They've read the same books. They find the same things funny, have the same frustrations with the industry, want the same things from their career.
+
+Last week they said you were the most interesting person they'd met in years.
+
+Yesterday, a colleague mentioned that Reese said the same thing — almost word for word — to two other people on the team. And had asked someone about your salary band.`,
+        nextNodeId:'choice1'},
+      choice1:{type:'choice', prompt:'How do you respond to what you just learned?',
+        choices:[
+          {id:'a',text:'Confront Reese directly: "I heard you said the same things to other people on the team."',next:'outcome_confront',quality:'poor',points:0},
+          {id:'b',text:'Pull back quietly. Become less available, share less. Watch the pattern over the next few weeks.',next:'mid_observe',quality:'master',points:0},
+          {id:'c',text:'Ask a trusted colleague more about what they\'ve noticed with Reese.',next:'mid_investigate',quality:'good',points:0},
+          {id:'d',text:'Decide it\'s probably nothing — Reese is just a warm, enthusiastic person.',next:'outcome_dismiss',quality:'poor',points:0},
+        ]},
+      mid_observe:{type:'story', character:{name:'Reese',role:'Your new colleague',emoji:'🎭'},
+        text:`You pull back. Friendly but surface-level. You share less. You decline one or two optional invitations with a brief, warm excuse.
+
+Reese notices. The texts increase. They find reasons to stop by your desk. They reference things you said weeks ago with surprising precision.
+
+The warmth intensifies rather than fading.
+
+This is not how most people respond to mild distance.`,
+        nextNodeId:'choice2a'},
+      choice2a:{type:'choice', prompt:'What do you do with the escalating warmth?',
+        choices:[
+          {id:'a',text:'Re-engage — the increased attention feels genuine and you miss the connection.',next:'outcome_reengage',quality:'neutral',points:50},
+          {id:'b',text:'Stay consistent. Keep the distance. Remain friendly but surface-level and reveal nothing new.',next:'outcome_master_exit',quality:'master',points:150},
+        ]},
+      mid_investigate:{type:'story', character:{name:'Reese',role:'Your new colleague',emoji:'🎭'},
+        text:`Your colleague confirms it. Reese told three different people they were the most interesting person in the office — in the same week.
+
+They've also asked two people about your team's performance review criteria and benefits structure.
+
+It's starting to look like a data-gathering operation running behind a charm interface.`,
+        nextNodeId:'choice2b'},
+      choice2b:{type:'choice', prompt:'Now that you have confirmation, what do you do?',
+        choices:[
+          {id:'a',text:'Confront Reese with what you\'ve learned — you have evidence now.',next:'outcome_confront_late',quality:'poor',points:0},
+          {id:'b',text:'Use this to quietly restructure the relationship. Be pleasant, share nothing real.',next:'outcome_restructure',quality:'good',points:100},
+        ]},
+      outcome_confront:{type:'outcome',quality:'poor',points:0,
+        narrative:'"I say that because I mean it," Reese says, calmly. "I guess I didn\'t realize I had to be unique." They look slightly hurt. By end of week, the story going around is that you accused them of being fake. Three people ask if you\'re doing okay.',
+        lesson:'Confronting a psychopath with behavioral observations hands them the script. They don\'t get flustered — they reframe your confrontation as your insecurity. The mask stays on; the story shifts. You\'re now the paranoid one.'},
+      outcome_dismiss:{type:'outcome',quality:'poor',points:0,
+        narrative:'Three weeks later, Reese is in a meeting presenting an initiative that uses your ideas, your phrasing, and two things you told them in confidence. When you mention this to a colleague: "I mean, Reese is so collaborative, I\'m sure they didn\'t mean anything by it."',
+        lesson:'The function of warmth this intense is to bypass your skepticism before you can engage it. When something feels too perfectly matched to your preferences, that\'s the point — it was designed to. Trust the data, not the feeling.'},
+      outcome_reengage:{type:'outcome',quality:'neutral',points:50,
+        narrative:'Reese is delighted. The connection resets. Three months later you realize you\'ve shared significantly more than you intended and the information has moved in one direction only.',
+        lesson:'Psychopaths escalate warmth when targets pull back — this is "protest behavior" to regain access. Re-engaging confirms the strategy worked. The warmth is real as a tactic; it isn\'t real as a feeling on their end.'},
+      outcome_master_exit:{type:'outcome',quality:'master',points:150,
+        narrative:'The escalation peaks, then plateaus. Reese eventually redirects to someone else who responds more fully. You\'re friendly, professional, unreadable. You never gave them anything that could be used. The connection you felt was real. The problem is it was only real on one side.',
+        lesson:'The correct response to psychopathic mirroring is not exposure or confrontation — it\'s becoming a poor source. Boring, consistent, surface-level. They need return on investment. When you stop providing it, they redirect — not because you won, but because you became unprofitable.'},
+      outcome_confront_late:{type:'outcome',quality:'poor',points:0,
+        narrative:'"I ask questions because I care about people," Reese says. "I didn\'t realize being curious was a problem." Your colleague, who you thought was an ally, later tells you Reese seemed hurt and confused. The evidence doesn\'t land the way you expected.',
+        lesson:'Evidence of information-gathering confronts a psychopath with their method, not with something they feel bad about. They don\'t have that response. What they have is a counter-narrative already built. Evidence is for documentation trails — not for direct confrontation.'},
+      outcome_restructure:{type:'outcome',quality:'good',points:100,
+        narrative:'You remain warm and professional. You share nothing of substance. When Reese asks probing questions, you redirect with vague positivity. Slightly exhausting — but nothing further migrates from your life into their awareness.',
+        lesson:'Restructuring without announcing it is a sustainable middle path. You\'re not at war; you\'re just no longer a source. The limitation: it requires sustained vigilance. A complete quiet exit — just becoming boring — requires less ongoing management but more patience.'},
+    },
+    startNode:'start',
+  },
+
+  // ── Sociopath: The Detonation ───────────────────────
+  {
+    id:'detonation', typeId:'sociopath', difficulty:2,
+    setting:'work', settingEmoji:'💼',
+    title:'The Detonation',
+    teaser:'Casey just exploded in your team meeting. The room has gone completely still.',
+    nodes:{
+      start:{type:'story', character:{name:'Casey',role:'Your teammate',emoji:'🌪️'},
+        text:`You mentioned, matter-of-factly, that the client moved the deadline up by a week.
+
+Casey's chair scraped back. You remember that sound.
+
+"Of course it did." Casey's voice is flat and rising at the same time. "This always happens. Nobody communicates anything, and then it just gets dumped on the people actually doing the work. I am so tired of this."
+
+Casey is now standing. The room has gone completely still.
+
+This isn't the first time. Last month it was a process change. Before that, a tool migration. The explosion is always about something real — but the scale is never proportional.`,
+        nextNodeId:'choice1'},
+      choice1:{type:'choice', prompt:'You delivered the news. What do you do right now?',
+        choices:[
+          {id:'a',text:'"Let\'s all take a breath—"',next:'outcome_a',quality:'good',points:80},
+          {id:'b',text:'"Casey, that\'s not how we talk to each other."',next:'outcome_b',quality:'poor',points:0},
+          {id:'c',text:'"You\'re right, the timeline pressure is real. Let\'s figure out what\'s actually realistic from here."',next:'outcome_c',quality:'master',points:150},
+          {id:'d',text:'Go quiet. Let the explosion run its course.',next:'outcome_d',quality:'neutral',points:30},
+        ]},
+      outcome_a:{type:'outcome',quality:'good',points:80,
+        narrative:'Casey looks at you. The escalation loses momentum — it\'s hard to keep exploding at someone who\'s being calm. The meeting finds its footing again slowly. Casey sits back down without a resolution but without a bigger incident.',
+        lesson:'Interrupting the escalation with calm is effective de-escalation. The limitation: it doesn\'t give Casey anything, so the frustration is still loaded for next time. The explosion paused — it didn\'t discharge.'},
+      outcome_b:{type:'outcome',quality:'poor',points:0,
+        narrative:'"Excuse me?" Casey\'s volume doubles. "I\'m telling you something is broken and your response is to police how I say it?" The meeting derails. Two people leave early. You\'re in a one-on-one with HR the next morning.',
+        lesson:'Calling out a sociopath\'s behavior during the explosion gives the volatility a new, personal target: you. The original frustration was about the system. Now it\'s about you specifically — which is the worst possible outcome because it\'s also the most personal.'},
+      outcome_c:{type:'outcome',quality:'master',points:150,
+        narrative:'Casey stops. The acknowledgment of the frustration — not the behavior, just the underlying pressure — creates a small gap. "What\'s realistic is not what they\'re asking for," Casey says, more quietly. The meeting converts into a problem-solving session. Not perfect, but workable.',
+        lesson:'Validating the legitimate frustration without validating the explosion is the master move with a sociopath. It gives them something real to anchor to — their grievance was heard — without rewarding the behavior. Redirect to the solvable problem immediately after.'},
+      outcome_d:{type:'outcome',quality:'neutral',points:30,
+        narrative:'Casey eventually winds down. The meeting resumes uneasily. Nothing was resolved. Casey sends a one-line Slack after: "sorry for the outburst." You respond "no worries." Neither of you believes the other.',
+        lesson:'Silence sometimes doesn\'t escalate — which matters. The cost: the frustration discharged without any resolution, so the reload time is shorter. And a pattern of tolerating explosions without response gradually trains the room that they\'re acceptable.'},
+    },
+    startNode:'start',
+  },
+
+  // ── Machiavellian: The Debrief ──────────────────────
+  {
+    id:'debrief', typeId:'machiavellian', difficulty:3,
+    setting:'work', settingEmoji:'💼',
+    title:'The Debrief',
+    teaser:'Your boss wants a "casual coffee." A reorg is coming. You are being interviewed.',
+    nodes:{
+      start:{type:'story', character:{name:'Alex',role:'Your manager',emoji:'♟️'},
+        text:`Alex stops by your desk around 4pm. "Got a minute? Let's grab coffee — just want to check in."
+
+No calendar invite. No agenda. Alex is never this casual.
+
+You've heard a reorg is coming — teams restructured, some roles consolidated. You don't know where you stand.
+
+As you sit down, Alex starts: "So — how are you finding the team dynamic lately? Anyone you feel particularly aligned with? Or... misaligned with?"
+
+The question is light. The question is a trap.`,
+        nextNodeId:'choice1'},
+      choice1:{type:'choice', prompt:'How do you answer Alex?',
+        choices:[
+          {id:'a',text:'Answer honestly — share your genuine read on the team dynamics and specific people.',next:'outcome_a',quality:'poor',points:0},
+          {id:'b',text:'"Honestly, it\'s been solid. Everyone\'s pulling their weight." Warm and completely uninformative.',next:'outcome_b',quality:'master',points:150},
+          {id:'c',text:'Turn it around: "I\'m curious — with the reorg rumors, what can you tell me about where things are headed?"',next:'outcome_c',quality:'good',points:80},
+          {id:'d',text:'Share only positive observations — praise people genuinely, mention no negatives.',next:'outcome_d',quality:'neutral',points:30},
+        ]},
+      outcome_a:{type:'outcome',quality:'poor',points:0,
+        narrative:'Alex listens carefully and says very little in return. The conversation feels like a release valve — you talked, they absorbed. Three weeks later, in a conversation you\'re not in, something you said shows up reframed. Someone you mentioned is now on a different team.',
+        lesson:'The Machiavellian\'s information-gathering move works because it feels like a conversation. You spoke; they listened. Everything you disclosed was inventory. The rule: in a reorg context with a Machiavellian manager, your candor is their ammunition.'},
+      outcome_b:{type:'outcome',quality:'master',points:150,
+        narrative:'Alex probes a few more times, each reframed slightly differently. "Anyone you\'d say you work best with?" "Anyone who\'s been harder to collaborate with lately?" You stay warm, specific about process positives, and reveal nothing about people. Alex eventually pivots to Q1 goals. You leave with everything you arrived with.',
+        lesson:'Neutrality isn\'t unfriendliness. The master move is recognizing that "casual coffee" with a Machiavellian in a reorg is an intelligence operation, then giving them nothing while remaining completely likeable. No suspicion, no disclosure.'},
+      outcome_c:{type:'outcome',quality:'good',points:80,
+        narrative:'Alex pauses. Smiles. "There\'s always going to be change." Then: "What would you want to see in a restructured team?" You\'ve shifted the extraction dynamic — now you\'re asking. Alex is more guarded for the rest of the coffee. You leave knowing slightly more than you arrived with.',
+        lesson:'Redirecting with a question signals political awareness — you recognized the frame and stepped out of the subject role. The Machiavellian notes this: you\'re not an easy extraction target. This may cost you some warmth points but buys you something more durable.'},
+      outcome_d:{type:'outcome',quality:'neutral',points:30,
+        narrative:'Alex seems satisfied. What you don\'t know: even the absence of negatives is information. "They either have no problems with the team or they\'re not telling me" is now a data point in Alex\'s model of you.',
+        lesson:'Sharing only positives is better than full disclosure. The gap: a Machiavellian reads selective positivity as a strategy — which means they know you have views you\'re withholding. That\'s still information. Genuine neutrality reads differently than positive-only selectivity.'},
+    },
+    startNode:'start',
+  },
+
+  // ── Narcissist: The Martyr's Monologue ──────────────
+  {
+    id:'soon_martyr', typeId:'narcissist', difficulty:2,
+    setting:'friendship', settingEmoji:'☕',
+    title:"The Martyr's Monologue",
+    teaser:"They're always the victim. And somehow you're always the reason.",
+    nodes:{
+      start:{type:'story', character:{name:'Casey',role:'Your friend',emoji:'🪞'},
+        text:`Casey messages you: "Going through a lot rn. Can we talk? ☕"
+
+You meet at a café. The first fifteen minutes: Casey's manager doesn't respect them, colleagues take credit for their work, the job feels thankless. You listen. You nod. You offer empathy.
+
+Then the pivot.
+
+"Honestly it's been making me feel so alone. Even people I thought cared... have been MIA." They look directly at you. "I texted you twice last week. You left me on read."
+
+You did read the texts. You were in back-to-back meetings and forgot to reply. The texts were memes.`,
+        nextNodeId:'choice1'},
+      choice1:{type:'choice', prompt:'How do you respond?',
+        choices:[
+          {id:'a',text:`"I'm so sorry — I've been terrible lately. You deserve better from me."`,next:'outcome_a',quality:'poor',points:0},
+          {id:'b',text:`"I hear you. Things have been hectic — what do you actually need right now?"`,next:'outcome_b',quality:'master',points:150},
+          {id:'c',text:`"Wait — those were memes. I was just busy."`,next:'outcome_c',quality:'neutral',points:30},
+          {id:'d',text:`"I didn't realise it landed that way. How are things with your manager?"`,next:'outcome_d',quality:'good',points:80},
+        ]},
+      outcome_a:{type:'outcome',quality:'poor',points:0,
+        narrative:`Casey immediately softens. "I knew you'd understand." Over the next hour, three more grievances surface. Each time you apologise, another appears. You leave feeling hollowed out — and you notice nothing was actually resolved about Casey's situation.`,
+        lesson:`Apologising to a narcissistic martyr confirms that guilt is the right currency. Each apology opens the door to the next grievance. The martyr script runs on your willingness to absorb blame — and it doesn't stop until there's nothing left to extract.`},
+      outcome_b:{type:'outcome',quality:'master',points:150,
+        narrative:`Casey pauses. The question short-circuits the guilt loop — a brief acknowledgement of the missed texts, then a pivot to what actually matters. Casey stumbles: "I just wanted to feel heard, I guess." You say: "Let's do that then." The martyr script loses its stage. You leave without the drained feeling you usually carry home from these conversations.`,
+        lesson:`The master move is a clean, brief acknowledgement — not a full apology — immediately followed by a redirect to what they actually need. This breaks the martyr loop without dismissing their feelings. The narcissistic martyr's script needs you to either over-apologise or defend yourself. A third path collapses it.`},
+      outcome_c:{type:'outcome',quality:'neutral',points:30,
+        narrative:`"They were still me reaching out," Casey replies, unmoved. You clarify, they escalate: "It's not about the memes, it's about the pattern." The factual defence gets reframed as tone-deafness. You end up spending energy justifying yourself instead of either connecting or disengaging cleanly.`,
+        lesson:`Defending with facts against a martyr narrative rarely lands. The martyr has already reframed the grievance at a higher level — it's never really about the specific thing. Engaging on the object level misses the dynamic entirely.`},
+      outcome_d:{type:'outcome',quality:'good',points:80,
+        narrative:`Casey stays on the work topic for a while. The read-receipt grievance doesn't resurface until the end: "You still haven't said anything about the texts." You acknowledge briefly and redirect again. The pattern slows without fully stopping.`,
+        lesson:`Redirecting with warmth buys time and partially interrupts the martyr loop. It doesn't resolve the pattern — the grievance will return — but it keeps the conversation moving toward something more concrete. Better than apology, not as clean as the action redirect.`},
+    },
+    startNode:'start',
+  },
+
+  // ── Psychopath: The Long Con ─────────────────────────
+  {
+    id:'soon_longcon', typeId:'psychopath', difficulty:3,
+    setting:'relationship', settingEmoji:'💔',
+    title:'The Long Con',
+    teaser:'Six months in, you notice the first crack in the story.',
+    nodes:{
+      start:{type:'story', character:{name:'Jordan',role:'Your partner',emoji:'🎭'},
+        text:`Jordan came into your life six months ago — charming, attentive, full of fascinating stories. Best relationship you've had in years.
+
+This week, something shifted.
+
+A story about their childhood in Seattle doesn't match what they said in month two — they'd said Portland. When you mentioned it casually, they corrected it without missing a beat. Then you noticed their LinkedIn: the company they said they left before you met was founded three months after you started dating.
+
+A friend who met Jordan twice said: "There's something I can't put my finger on. They always seem to be performing."
+
+You are sitting with this tonight.`,
+        nextNodeId:'choice1'},
+      choice1:{type:'choice', prompt:'What do you do?',
+        choices:[
+          {id:'a',text:`"I noticed some things don't add up. Can you explain the LinkedIn dates and the city story?"`,next:'outcome_a',quality:'poor',points:0},
+          {id:'b',text:`Research quietly. Verify what you can before saying anything.`,next:'outcome_b',quality:'master',points:150},
+          {id:'c',text:`Ask your friend what specifically felt off about Jordan.`,next:'outcome_c',quality:'good',points:80},
+          {id:'d',text:`Tell yourself you probably misremembered. Everyone has inconsistencies.`,next:'outcome_d',quality:'neutral',points:30},
+        ]},
+      outcome_a:{type:'outcome',quality:'poor',points:0,
+        narrative:`Jordan listens with a calm, slightly hurt expression. "I can't believe you've been keeping score." They address each point with just enough plausibility to create doubt. By the end you're apologising. Three days later Jordan starts distancing — you've been tagged as a threat. The relationship ends on their terms.`,
+        lesson:`A psychopath confronted with evidence doesn't confess — they reorganise. Confronting directly removes your advantage: they now know what you know, and they know you're watching. With a psychopath, information is leverage; share it and you lose it.`},
+      outcome_b:{type:'outcome',quality:'master',points:150,
+        narrative:`Over two weeks you quietly verify the timeline, cross-reference stories, and talk to two mutual contacts. The picture is consistent: the persona Jordan presented isn't real. You disengage gradually, don't share what you've found, and leave without a dramatic confrontation. Jordan never sees it coming.`,
+        lesson:`The master move with a psychopath is quiet investigation — building a full picture before acting. Confrontation gives them information and time to reframe. A clean, gradual exit on your terms is safer than a dramatic showdown that leaves you emotionally exposed.`},
+      outcome_c:{type:'outcome',quality:'good',points:80,
+        narrative:`Your friend pauses. "They never ask questions about you. Every conversation eventually comes back to them." A useful data point. You hold the information and start paying closer attention. Not ready to act yet, but you're no longer dismissing the signal.`,
+        lesson:`External perspective on a psychopath's behavioural patterns is valuable — people outside the relationship often spot what you're too close to see. This is a good move, but incomplete: one person's read isn't a full picture. The next step is quiet verification.`},
+      outcome_d:{type:'outcome',quality:'neutral',points:30,
+        narrative:`You let it go. The inconsistencies fade. Three months later a larger discrepancy surfaces — and by then the relationship is deeper, the exit more complicated. What you dismissed tonight was the clearest signal you got.`,
+        lesson:`The psychopath's most reliable tool isn't charm — it's your willingness to explain away discomfort. Instincts that something is "off" with an otherwise appealing person deserve quiet investigation, not dismissal. The earlier the investigation, the lower the cost.`},
+    },
+    startNode:'start',
+  },
+
+  // ── Sociopath: The Rescue Trap ───────────────────────
+  {
+    id:'soon_rescue', typeId:'sociopath', difficulty:2,
+    setting:'friendship', settingEmoji:'☕',
+    title:'The Rescue Trap',
+    teaser:"Every time you help, the situation gets worse. That's not an accident.",
+    nodes:{
+      start:{type:'story', character:{name:'Remi',role:'Your friend',emoji:'🌪️'},
+        text:`Remi's calling. Again.
+
+You've helped them three times this month — covered a bill when they were short, lent your car when theirs broke down, talked them through a 2am crisis that turned out to be a minor flatmate disagreement. Each time you helped, there was a new emergency within days.
+
+Now: "My landlord is threatening to evict me if I don't pay the balance by tomorrow. I know I keep asking but I genuinely have nowhere else to turn. You're the only person who actually cares about me."
+
+The emergency feels real. It also felt real each of the other three times.`,
+        nextNodeId:'choice1'},
+      choice1:{type:'choice', prompt:'How do you respond?',
+        choices:[
+          {id:'a',text:`Send the money. It's urgent and you don't want them evicted.`,next:'outcome_a',quality:'poor',points:0},
+          {id:'b',text:`"I care about you, but I can't keep being the emergency fund — have you called a family member or a tenants' helpline?"`,next:'outcome_b',quality:'master',points:150},
+          {id:'c',text:`"I can't send money but I can help you draft a message to your landlord asking for 48 hours."`,next:'outcome_c',quality:'good',points:80},
+          {id:'d',text:`Don't answer. Let it go to voicemail.`,next:'outcome_d',quality:'neutral',points:30},
+        ]},
+      outcome_a:{type:'outcome',quality:'poor',points:0,
+        narrative:`You send the money. Remi is grateful. Four days later there's a new emergency — the landlord cashed the payment but now there's a different issue. The cycle has another turn. You're in deeper than before because you've established that you'll respond to urgency with money.`,
+        lesson:`The rescue trap works because each emergency feels real and your empathy is genuine. But repeated rescuing without consequence reinforces the crisis pattern. With a sociopath, your help isn't a bridge to stability — it's fuel for the next emergency.`},
+      outcome_b:{type:'outcome',quality:'master',points:150,
+        narrative:`Remi goes quiet, then: "I don't really have family I can call." You hold the line: "There are tenants' rights services that deal with exactly this — I can find you a number right now." You send the resource. Remi doesn't use it. The "eviction" doesn't happen. Next week there's a different emergency.`,
+        lesson:`The master move is care without cash. Offering genuine alternatives reveals whether the need is real or the relationship is a resource extraction. A real emergency has multiple solutions. The rescue trap only works with one specific type of help: yours.`},
+      outcome_c:{type:'outcome',quality:'good',points:80,
+        narrative:`"I need actual money, not a letter." Remi's frustration is immediate. You stay with it: "That's what I can offer right now." The call ends awkwardly. The crisis resolves itself — the eviction doesn't happen. You've held a limit without disappearing.`,
+        lesson:`Offering practical help instead of financial help is a meaningful limit. It's not perfect — Remi is frustrated and the relationship is strained. But you've interrupted the pattern without fully withdrawing. This is harder than it sounds.`},
+      outcome_d:{type:'outcome',quality:'neutral',points:30,
+        narrative:`You don't answer. Remi texts twice, then stops. The eviction doesn't happen. But you feel guilty for days, and when Remi calls next week you pick up — and find yourself in the same position, feeling like this time you have to make up for ignoring them.`,
+        lesson:`Silence without communication isn't a boundary — it's a delay. Ghosting a crisis creates guilt that makes you more vulnerable to the next one. A limit only works if the other person knows what it is.`},
+    },
+    startNode:'start',
+  },
+
+  // ── Machiavellian: The Alliance ──────────────────────
+  {
+    id:'soon_alliance', typeId:'machiavellian', difficulty:3,
+    setting:'work', settingEmoji:'💼',
+    title:'The Alliance',
+    teaser:'They offered you something valuable. Now you owe them something.',
+    nodes:{
+      start:{type:'story', character:{name:'Harper',role:'Senior colleague',emoji:'♟️'},
+        text:`Harper pulls you aside at the company offsite. Voice low.
+
+"I've been watching you. You're good, and you're being underutilised. I'm putting together a small group — people who see things clearly — to push back on the restructure proposal. Between us, it's going to hurt some people's projects unless someone challenges it. I'm planning to raise it with the leadership team next month."
+
+Harper pauses. "I'd like your name on this. And in return — the promotion panel meets in six weeks. I sit on it. I think you know what that means."
+
+The restructure proposal is real, and you do have concerns about it. Harper is influential. The offer is attractive. Something about being recruited this quietly is making you think.`,
+        nextNodeId:'choice1'},
+      choice1:{type:'choice', prompt:'How do you respond?',
+        choices:[
+          {id:'a',text:`Say yes. Harper is influential, the cause seems legitimate, and this is a real opportunity.`,next:'outcome_a',quality:'poor',points:0},
+          {id:'b',text:`"I'm genuinely interested — let me sit with the restructure doc this week and come back to you."`,next:'outcome_b',quality:'master',points:150},
+          {id:'c',text:`"What specifically do you need from me?"`,next:'outcome_c',quality:'good',points:80},
+          {id:'d',text:`Decline politely. This feels like too much politics.`,next:'outcome_d',quality:'neutral',points:30},
+        ]},
+      outcome_a:{type:'outcome',quality:'poor',points:0,
+        narrative:`You sign on. The coalition meets twice, then the approach changes: Harper now wants a memo with your signature on it. The framing has shifted from "concerns about the restructure" to "objection to the leadership decision." You're deeper in than you planned, and the promotion panel is still six weeks away.`,
+        lesson:`A Machiavellian's alliance always costs more than the initial ask. Saying yes to the frame before you know the full terms is how they build leverage. The first commitment is a down payment, not the total.`},
+      outcome_b:{type:'outcome',quality:'master',points:150,
+        narrative:`Harper nods slowly. "Of course. It's not urgent." You review the restructure doc. You form your own view. When you return to Harper, you have specific, defensible concerns — not borrowed ones. You negotiate the terms of your involvement carefully. Harper respects the precision. You join on your terms, not theirs.`,
+        lesson:`Buying time with a Machiavellian is not weakness — it's the first assertion of leverage. They approached you because you have something they want. Taking time to understand the terms before committing shifts the dynamic from recruitment to negotiation.`},
+      outcome_c:{type:'outcome',quality:'good',points:80,
+        narrative:`Harper explains: a co-signed memo to the leadership team, your name lending weight to the coalition's credibility. The ask is clearer now. You still haven't committed — but you know what you're being asked for. This is better than a blind yes.`,
+        lesson:`Clarifying the ask before committing is a sound move. You haven't agreed to anything, and you've made the implicit explicit. The next step is to verify what Harper's "support on the panel" actually means and whether it can be delivered.`},
+      outcome_d:{type:'outcome',quality:'neutral',points:30,
+        narrative:`Harper takes the decline smoothly. "I understand — not everyone's comfortable with this kind of thing." You notice, six weeks later, that your name isn't mentioned in the promotion discussion until the last moment. You can't prove it's connected.`,
+        lesson:`Declining a Machiavellian's offer doesn't make you safe — it makes you unaligned. They're not offended; they're recalculating. A polite decline without a counter leaves you outside the network with no leverage. Sometimes opting out is right, but it has a cost.`},
+    },
+    startNode:'start',
+  },
+
+  // ── Energy Vampire: The Bottomless Cup ───────────────
+  {
+    id:'soon_cup', typeId:'drain', difficulty:2,
+    setting:'family', settingEmoji:'🏠',
+    title:'The Bottomless Cup',
+    teaser:'No amount of support ever seems to be enough.',
+    nodes:{
+      start:{type:'story', character:{name:'Robin',role:'Your sibling',emoji:'🩸'},
+        text:`Robin calls every Sunday. The calls run long — usually 90 minutes.
+
+Each call follows the same arc: Robin describes a problem, you offer suggestions, Robin responds with "yeah but..." and explains why each idea won't work. Nothing resolves. The same problems recirculate week after week.
+
+Today it's been two hours. Robin is still on the same issue they raised three months ago — a disagreement with a colleague that hasn't moved, hasn't ended, hasn't changed. You've offered every angle you can think of.
+
+You have things you needed to do this afternoon. You haven't mentioned it.`,
+        nextNodeId:'choice1'},
+      choice1:{type:'choice', prompt:'How do you handle the call?',
+        choices:[
+          {id:'a',text:`Keep listening and keep offering suggestions. That's what family does.`,next:'outcome_a',quality:'poor',points:0},
+          {id:'b',text:`"I love you and I want to be helpful. I need to wrap up in five minutes — can we pick this up next Sunday?"`,next:'outcome_b',quality:'master',points:150},
+          {id:'c',text:`Offer one last idea, then say you have to go.`,next:'outcome_c',quality:'good',points:80},
+          {id:'d',text:`Put the phone on speaker and get on with your afternoon. Half-listen.`,next:'outcome_d',quality:'neutral',points:30},
+        ]},
+      outcome_a:{type:'outcome',quality:'poor',points:0,
+        narrative:`The call runs to two hours forty-five. You've offered twelve different approaches to the colleague situation. Robin has found a problem with each one. The call ends when Robin says they're tired. You feel hollowed out. Next Sunday, Robin calls at the usual time.`,
+        lesson:`The energy vampire's "yeah but" loop isn't a conversation — it's a consumption pattern. The solution being rejected isn't the point; the listening is. Staying in the loop past your capacity doesn't help Robin — it just trains them that you're an unlimited resource.`},
+      outcome_b:{type:'outcome',quality:'master',points:150,
+        narrative:`Robin pauses, then: "Oh, I didn't realise it had been that long." You end warmly. The following Sunday, Robin calls again. The call runs 70 minutes. Something has shifted — the container has changed. Robin now knows there's a limit.`,
+        lesson:`Naming a limit warmly is not rejection — it's information. Energy vampires often genuinely don't track how long they've been talking. A clear, affectionate boundary teaches them what the container is. Limits, stated kindly and held consistently, reshape patterns over time.`},
+      outcome_c:{type:'outcome',quality:'good',points:80,
+        narrative:`"One more thing before I go — have you thought about just not responding to them at work unless you have to?" Robin considers it. "Maybe." You say you have to go. You feel okay but slightly guilty for not wrapping up earlier. Next Sunday the call runs 100 minutes.`,
+        lesson:`Ending with a suggestion and a brief excuse is better than staying in the loop indefinitely. The gap: you didn't name the pattern or set a clear expectation for next time. Without that, the call length will drift back.`},
+      outcome_d:{type:'outcome',quality:'neutral',points:30,
+        narrative:`You half-listen for another 40 minutes while doing other things. Robin eventually winds down. You feel vaguely fine. Next Sunday the call runs the same length. Nothing has changed, but you protected some of your energy.`,
+        lesson:`Partial disengagement is a coping mechanism, not a solution. It protects you but doesn't reshape the dynamic. The energy vampire continues operating under the assumption that you're fully available. A real limit changes the system; half-listening just reduces your personal cost within it.`},
+    },
+    startNode:'start',
+  },
+
+  // ── Narcissist: The Discard ──────────────────────────
+  {
+    id:'soon_discard', typeId:'narcissist', difficulty:3,
+    setting:'relationship', settingEmoji:'💔',
+    title:'The Discard',
+    teaser:"You didn't see it coming. The signs were there the whole time.",
+    nodes:{
+      start:{type:'story', character:{name:'Sam',role:'Your partner',emoji:'🪞'},
+        text:`You've been with Sam for a year. Yesterday was fine — dinner, a show, easy conversation.
+
+This morning: short replies, no eye contact at breakfast, cold in a way that feels deliberate. By evening, Sam sits you down: "I think I need some space. Things have felt heavy lately." No specific reason. No incident you can identify. No invitation to discuss.
+
+Your instinct is to fix it immediately — apologise, ask what you did, make it right. But there's nothing specific to fix.
+
+You remember, now, that this happened once before — eight months ago. You apologised then too, though you still don't know what for. Sam came back warmer for a while.`,
+        nextNodeId:'choice1'},
+      choice1:{type:'choice', prompt:'What do you do?',
+        choices:[
+          {id:'a',text:`Apologise and ask what you did wrong. Tell Sam you'll do anything to fix it.`,next:'outcome_a',quality:'poor',points:0},
+          {id:'b',text:`"I hear that you need space. I'll respect that." Then give it — without follow-up messages.`,next:'outcome_b',quality:'master',points:150},
+          {id:'c',text:`Ask one question: "Is there something specific I should know about?"`,next:'outcome_c',quality:'good',points:80},
+          {id:'d',text:`Give them space but send a check-in message after 24 hours.`,next:'outcome_d',quality:'neutral',points:30},
+        ]},
+      outcome_a:{type:'outcome',quality:'poor',points:0,
+        narrative:`Sam accepts the apology with measured warmth. You don't know what you're apologising for, but it seems to work. Things improve for three weeks. Then the cycle begins again — a new coldness, a new vague withdrawal. You apologise again. Each time, the return is slightly shorter.`,
+        lesson:`Apologising without cause teaches a narcissist that withdrawal is a tool that works. The discard-and-return cycle runs on your fear of losing them. Each chase confirms that you'll absorb blame without evidence — which makes the cycle faster and cheaper to run.`},
+      outcome_b:{type:'outcome',quality:'master',points:150,
+        narrative:`You give space. No messages. Sam returns in four days, warmer. You don't mention the withdrawal. Sam seems mildly disoriented — the usual dynamic didn't play out. Over the following weeks you notice the coldness pattern more clearly. You're watching from a steadier place.`,
+        lesson:`Not chasing a narcissistic discard is the master move — not because it fixes the relationship, but because it removes the reward. The withdrawal is a test of your anxiety. When you don't react, the system loses its leverage. This doesn't cure the pattern, but it gives you clarity about what the pattern is.`},
+      outcome_c:{type:'outcome',quality:'good',points:80,
+        narrative:`Sam says: "It's nothing specific. I just need some room to breathe." Not useful information, but you've confirmed there's no incident. You say "okay" and give space. Sam returns in a week. You're slightly more grounded than if you'd chased.`,
+        lesson:`Asking one clear question before giving space is reasonable — it rules out a real issue you could address, and confirms the withdrawal is atmospheric, not responsive to anything you did. After that, silence is the right move.`},
+      outcome_d:{type:'outcome',quality:'neutral',points:30,
+        narrative:`You give space and send a brief check-in after 24 hours: "Just thinking of you." Sam replies with a single word. The check-in gave Sam information: you're anxious. The return takes a little longer. When Sam does come back, things are warmer — but you've confirmed that you'll reach out when they pull away.`,
+        lesson:`A check-in after 24 hours is better than a flood of messages — but it still signals anxiety. With a narcissist, your reaching out during a discard teaches them the interval at which you'll break. Silence is harder, but more protective.`},
+    },
+    startNode:'start',
+  },
+];
+
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+const SK = 'ps_hard_v1';
+let G = {score:0, completed:{}, current:null, currentNode:null, currentPoints:0};
+
+function save() { try { localStorage.setItem(SK, JSON.stringify(G)); } catch(e) {} }
+function load() { try { const s = localStorage.getItem(SK); if(s) G = {...G, ...JSON.parse(s)}; } catch(e) {} }
+
+let _resetPending = false, _resetTimer = null;
+function confirmReset() {
+  if(!confirm('Reset all progress and start from zero?')) return;
+  G = { score:0, completed:{}, current:null, currentNode:null, currentPoints:0 };
+  save();
+  showMap();
+}
+function getLevel() { for(let i=LEVELS.length-1;i>=0;i--) { if(G.score>=LEVELS[i].min) return LEVELS[i]; } return LEVELS[0]; }
+function getLevelPct() { const lv=getLevel(); if(lv.next===Infinity) return 100; return Math.min(100,Math.round((G.score-lv.min)/(lv.next-lv.min)*100)); }
+function recomputeScore() { G.score=Object.values(G.completed).reduce((s,v)=>s+(v.points||0),0); }
+function hasPassed(id) { return G.completed[id] && G.completed[id].points>=80; }
+function isUnlocked(sc) {
+  const idx = SCENARIOS.indexOf(sc);
+  if(idx <= 0) return true;
+  return hasPassed(SCENARIOS[idx-1].id);
+}
+function esc(s='') { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function exTag(str, prefix='') {
+  let name = str, film = '';
+  if(str.includes(' — ')) { const p = str.split(' — '); name = p[0]; film = p.slice(1).join(' — '); }
+  else { const m = str.match(/^(.+?)\s*\((.+)\)$/); if(m){name=m[1];film=m[2];} }
+  if(!film) return `<span class="pop-ex-tag">${prefix}${esc(str)}</span>`;
+  return `<span class="ex-stack"><span class="ex-name">${prefix}${esc(name)}</span><span class="ex-film">${esc(film)}</span></span>`;
+}
+function diffLabel(d) { return ['','⭐','⭐⭐','⭐⭐⭐'][d]||''; }
+function qMeta(q) {
+  return {
+    master:{icon:'🏆',label:'Perfect Read',  title:'Master Move',      color:'var(--master)', bg:'var(--master-bg)', border:'var(--master-border)'},
+    good:  {icon:'✓', label:'Good Move',     title:'Good Navigation',  color:'var(--good)',   bg:'var(--good-bg)',   border:'var(--good-border)'},
+    neutral:{icon:'~',label:'Okay',          title:'Partial Read',     color:'var(--neutral)',bg:'var(--neutral-bg)',border:'var(--neutral-border)'},
+    poor:  {icon:'✕', label:'Missed',        title:'Missed',           color:'var(--poor)',   bg:'var(--poor-bg)',   border:'var(--poor-border)'},
+  }[q]||{icon:'~',label:'',title:'',color:'#999',bg:'rgba(150,150,150,0.1)',border:'rgba(150,150,150,0.3)'};
+}
+
+// ═══════════════════════════════════════
+// SCREENS
+// ═══════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('topbar').style.display = id==='screen-home'?'none':'';
+  window.scrollTo(0,0);
+}
+function updateTopbar() {
+  const lv=getLevel();
+  document.getElementById('tb-level').textContent=lv.name;
+  document.getElementById('tb-score').textContent=G.score+' pts';
+}
+
+function initHome() {
+  document.getElementById('typesGrid').innerHTML = Object.values(TYPES).map(t =>
+    `<div class="type-home-card" style="border-color:${t.border};" onclick="showTypePopover('${t.id}')">
+       <div class="thc-emoji">${t.emoji}</div>
+       <div class="thc-body">
+         <div class="thc-name" style="color:${t.color};">${esc(t.name)}</div>
+         <div class="thc-sub">${esc(t.group)}</div>
+       </div>
+       <div class="thc-arrow">›</div>
+     </div>`
+  ).join('');
+}
+
+function showMap() {
+  updateTopbar();
+  const lv=getLevel();
+  document.getElementById('map-level-label').textContent=lv.name;
+  document.getElementById('map-score').textContent=G.score+' pts';
+  document.getElementById('map-bar').style.width=getLevelPct()+'%';
+
+  const activeScs = SCENARIOS;
+
+  document.getElementById('scenarioList').innerHTML =
+    SCENARIOS.map((sc, idx) => {
+    const t=TYPES[sc.typeId];
+    const done=G.completed[sc.id];
+    const unlocked=isUnlocked(sc);
+    let unlockHint='';
+    if(!unlocked){
+      const prevTitle=(SCENARIOS[idx-1] && SCENARIOS[idx-1].title)||'previous scenario';
+      unlockHint=`🔒 Complete "${prevTitle}" first`;
+    }
+    return `<div class="sc-card ${!unlocked?'locked':''} ${done?'done':''}" onclick="${unlocked?'startScenario(\''+sc.id+'\')':''}" >
+      <div class="sc-icon" style="background:${t.light};">${t.emoji}</div>
+      <div class="sc-body">
+        <div class="sc-tags">
+          <span class="sc-type-pill" style="background:${t.light};color:${t.color};">${esc(t.name)}</span>
+          <span class="sc-diff">${diffLabel(sc.difficulty)}</span>
+        </div>
+        <div class="sc-title">${esc(sc.title)}</div>
+        <div class="sc-teaser">${unlockHint?`<span style="color:var(--text-muted);">${unlockHint}</span>`:esc(sc.teaser)}</div>
+      </div>
+      <div class="sc-end">${done?'✅':!unlocked?'🔒':'→'}</div>
+    </div>`;
+  }).join('');
+
+  showScreen('screen-map');
+}
+
+// ═══════════════════════════════════════
+// PLAY ENGINE
+// ═══════════════════════════════════════
+function startScenario(id) {
+  const sc=SCENARIOS.find(s=>s.id===id);
+  if(!sc||!isUnlocked(sc)) return;
+  G.current=id; G.currentNode=sc.startNode; G.currentPoints=0;
+  save();
+  document.getElementById('play-title').textContent=sc.title;
+  document.getElementById('outcome-title').textContent=sc.title;
+  showScreen('screen-play');
+  renderNode(sc.startNode);
+}
+
+function renderNode(nodeId) {
+  const sc=SCENARIOS.find(s=>s.id===G.current);
+  const node=sc.nodes[nodeId];
+  G.currentNode=nodeId; save();
+  const t=TYPES[sc.typeId];
+  const content=document.getElementById('play-content');
+  content.className='fade-in';
+
+  if(node.type==='story') {
+    content.innerHTML=`
+      <div class="story-card">
+        ${node.character?`<div class="story-banner"><div class="char-avatar" style="background:${t.light};">${node.character.emoji}</div><div><div class="char-name">${esc(node.character.name)}</div><div class="char-role">${esc(node.character.role)}</div></div></div>`:''}
+        <div class="story-text">${esc(node.text)}</div>
+        <button class="story-continue" onclick="renderNode('${esc(node.nextNodeId)}')">Continue →</button>
+      </div>`;
+  } else if(node.type==='choice') {
+    const letters=['A','B','C','D'];
+    content.innerHTML=`
+      <div class="choice-heading">${esc(node.prompt)}</div>
+      <div class="choices-wrap">
+        ${node.choices.map((c,i)=>
+          `<button class="choice-btn" id="ch-${esc(c.id)}" onclick="makeChoice('${esc(c.id)}','${esc(nodeId)}')">
+             <span class="choice-letter">${letters[i]}</span>
+             <span>${esc(c.text)}</span>
+           </button>`
+        ).join('')}
+      </div>`;
+  }
+}
+
+function makeChoice(choiceId, nodeId) {
+  const sc=SCENARIOS.find(s=>s.id===G.current);
+  const node=sc.nodes[nodeId];
+  const choice=node.choices.find(c=>c.id===choiceId);
+  document.querySelectorAll('.choice-btn').forEach(b=>{
+    b.classList.add(b.id===`ch-${choiceId}`?`reveal-${choice.quality}`:'faded');
+    b.style.pointerEvents='none';
+  });
+  setTimeout(()=>{
+    const nextNode=sc.nodes[choice.next];
+    if(nextNode.type==='outcome') showOutcome(choice.next);
+    else { showScreen('screen-play'); renderNode(choice.next); }
+  }, 480);
+}
+
+// ═══════════════════════════════════════
+// OUTCOME
+// ═══════════════════════════════════════
+function showOutcome(nodeId) {
+  const sc=SCENARIOS.find(s=>s.id===G.current);
+  const node=sc.nodes[nodeId];
+  const t=TYPES[sc.typeId];
+  const qm=qMeta(node.quality);
+
+  G.currentPoints=node.points;
+  if(!G.completed[sc.id] || node.points>G.completed[sc.id].points) G.completed[sc.id]={points:node.points};
+  recomputeScore();
+  save(); updateTopbar();
+
+  const levelsHtml=t.levels.map(lv=>
+    `<div class="tc-level-row">
+       <div class="tc-level-dot" style="background:${lv.color};">${lv.level}</div>
+       <div>
+         <div class="tc-level-name" style="color:${lv.color};">${esc(lv.name)}</div>
+         <div class="tc-level-desc">${esc(lv.desc)}</div>
+       </div>
+     </div>`
+  ).join('');
+
+  const tacticsHtml=t.tactics.map(t=>`<span class="tc-tactic-pill">${esc(t)}</span>`).join('');
+  const tcDefsHtml=t.tactics.filter(tac=>TACTIC_DEFS[tac]).map(tac=>`<div class="tactic-def"><span class="tactic-def-name">${esc(tac)}</span><span class="tactic-def-text">${esc(TACTIC_DEFS[tac])}</span></div>`).join('');
+
+  document.getElementById('outcome-content').innerHTML=`
+    <div class="quality-banner" style="background:${qm.bg};border:2px solid ${qm.border};">
+      <div class="qb-icon">${qm.icon}</div>
+      <div>
+        <div class="qb-label">${qm.label}</div>
+        <div class="qb-name" style="color:${qm.color};">${qm.title}</div>
+      </div>
+      ${node.points>0?`<div class="qb-pts"><span class="qb-pts-num" style="color:${qm.color};">+${node.points}</span><span class="qb-pts-label">pts</span></div>`:''}
+    </div>
+
+    <div class="outcome-narrative">${esc(node.narrative)}</div>
+
+    <div class="type-card" style="border-color:${t.border};">
+      <div class="tc-header" style="background:${t.light};">
+        <div class="tc-emoji">${t.emoji}</div>
+        <div>
+          <div class="tc-eyebrow" style="color:${t.color};">${esc(t.group)}</div>
+          <div class="tc-title" style="color:${t.color};">${esc(t.name)}</div>
+          <div class="tc-core">${esc(t.core)}</div>
+        </div>
+      </div>
+      <div class="tc-levels">
+        <div class="tc-levels-label">The 3 Levels</div>
+        ${levelsHtml}
+      </div>
+      <div class="tc-tactics">
+        <div class="tc-tactics-label">Manipulation Tactics</div>
+        <div class="tc-tactic-pills">${tacticsHtml}</div>
+        ${tcDefsHtml}
+      </div>
+      <div class="tc-grid">
+        <div class="tc-fact">
+          <div class="tc-fact-label" style="color:${t.color};">What Works</div>
+          <div class="tc-fact-val">${esc(t.works)}</div>
+        </div>
+        <div class="tc-fact">
+          <div class="tc-fact-label" style="color:${t.color};">What Escalates</div>
+          <div class="tc-fact-val">${esc(t.escalates)}</div>
+        </div>
+      </div>
+      <div class="tc-examples">
+        <div class="tc-examples-label">Known Examples</div>
+        <div class="tc-ex-row">
+          <span class="tc-ex-kind">Real ♂</span>
+          ${exTag(t.examples.real.m)}
+        </div>
+        <div class="tc-ex-row">
+          <span class="tc-ex-kind">Real ♀</span>
+          ${exTag(t.examples.real.f)}
+        </div>
+        <div class="tc-ex-row">
+          <span class="tc-ex-kind">Fiction ♂</span>
+          ${exTag(t.examples.fictional.m, '⚡ ')}
+        </div>
+        <div class="tc-ex-row">
+          <span class="tc-ex-kind">Fiction ♀</span>
+          ${exTag(t.examples.fictional.f, '⚡ ')}
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson-box">💡 ${esc(node.lesson)}</div>
+
+    <div class="outcome-actions">
+      ${node.quality!=='master'?`<button class="btn-primary" onclick="retryScenario()">↺ Try again for a Master Move</button>`:''}
+      <button class="${node.quality==='master'?'btn-primary':'btn-secondary'}" onclick="completeScenario()">See My Score →</button>
+      <button class="btn-secondary" onclick="showMap()">← Back to Map</button>
+    </div>`;
+
+  showScreen('screen-outcome');
+}
+
+function retryScenario() {
+  startScenario(G.current);
+}
+
+// ═══════════════════════════════════════
+// COMPLETE
+// ═══════════════════════════════════════
+function completeScenario() {
+  const sc=SCENARIOS.find(s=>s.id===G.current);
+  const t=TYPES[sc.typeId];
+  const pts=G.currentPoints, max=150;
+  const pct=pts/max;
+  let rating,rColor,rBg,emo;
+  if(pct>=1)         {rating='Hell Survived';     rColor='var(--master)';  rBg='var(--master-bg)';  emo='🏆';}
+  else if(pct>=0.5)  {rating='Good Navigation';   rColor='var(--good)';    rBg='var(--good-bg)';    emo='✓';}
+  else if(pct>=0.15) {rating='Still Learning';    rColor='var(--neutral)'; rBg='var(--neutral-bg)'; emo='📖';}
+  else               {rating='Try Again';         rColor='var(--poor)';    rBg='var(--poor-bg)';    emo='🌱';}
+
+  const lv=getLevel();
+  document.getElementById('complete-content').innerHTML=`
+    <div class="complete-hero">
+      <span class="complete-emo">${emo}</span>
+      <div class="complete-title">${esc(sc.title)}</div>
+      <div class="complete-sub">${esc(t.name)}</div>
+    </div>
+    <div class="pts-box">
+      <div class="pts-big">${pts}</div>
+      <div class="pts-of">out of ${max} possible points</div>
+      <span class="pts-rating" style="background:${rBg};color:${rColor};">${rating}</span>
+    </div>
+    <div class="unlocked-card">
+      <div class="unlocked-label">🃏 Type Card Unlocked</div>
+      <div class="unlocked-type" style="background:${t.light};">
+        <div class="ut-emoji">${t.emoji}</div>
+        <div>
+          <div class="ut-name" style="color:${t.color};">${esc(t.name)}</div>
+          <div class="ut-sub">${esc(t.group)}</div>
+        </div>
+      </div>
+    </div>
+    <div class="pts-box">
+      <div style="font-size:14px;font-weight:700;color:var(--text-muted);margin-bottom:6px;">Overall Level</div>
+      <div style="font-size:18px;font-weight:800;">${esc(lv.name)}</div>
+      <div style="font-size:14px;color:var(--text-muted);margin:4px 0 10px;">${G.score} total pts</div>
+      <div class="pr-bar-wrap" style="width:100%;"><div class="pr-bar-fill" style="width:${getLevelPct()}%"></div></div>
+      ${lv.next!==Infinity?`<div style="font-size:14px;color:var(--text-muted);margin-top:6px;">${lv.next-G.score} pts to next level</div>`:'<div style="font-size:14px;color:var(--master);margin-top:6px;">Maximum level reached</div>'}
+    </div>
+    <div class="outcome-actions" style="margin-top:4px;">
+      ${pts<max?`<button class="btn-primary" onclick="retryScenario()">↺ Replay for a Higher Score</button>`:''}
+      <button class="btn-secondary" onclick="showMap()">← Back to Map</button>
+    </div>`;
+  showScreen('screen-complete');
+}
+
+// ═══════════════════════════════════════
+// TYPE POPOVER
+// ═══════════════════════════════════════
+function showTypePopover(typeId) {
+  const t=TYPES[typeId];
+
+  const levelsHtml=t.levels.map(lv=>
+    `<div class="pop-level-row">
+       <div class="pop-level-dot" style="background:${lv.color};">${lv.level}</div>
+       <div>
+         <div class="pop-level-name" style="color:${lv.color};">${esc(lv.name)}</div>
+         <div class="pop-level-desc">${esc(lv.desc)}</div>
+       </div>
+     </div>`
+  ).join('');
+
+  const tacticsHtml=t.tactics.map(tc=>`<span class="pop-tactic">${esc(tc)}</span>`).join('');
+  const popDefsHtml=t.tactics.filter(tac=>TACTIC_DEFS[tac]).map(tac=>`<div class="tactic-def"><span class="tactic-def-name">${esc(tac)}</span><span class="tactic-def-text">${esc(TACTIC_DEFS[tac])}</span></div>`).join('');
+
+  document.getElementById('popoverBox').innerHTML=`
+    <div class="pop-header" style="background:${t.light};">
+      <div style="font-size:36px;flex-shrink:0;">${t.emoji}</div>
+      <div>
+        <div class="pop-eyebrow" style="color:${t.color};">${esc(t.group)}</div>
+        <div class="pop-title">${esc(t.name)}</div>
+      </div>
+      <button class="pop-close-x" onclick="closePopover()">✕</button>
+    </div>
+
+    <div class="pop-section">
+      <div class="pop-section-label">The 3 Levels</div>
+      ${levelsHtml}
+    </div>
+
+    <div class="pop-section">
+      <div class="pop-section-label">Core Pattern</div>
+      <div class="pop-text">${esc(t.core)}</div>
+    </div>
+
+    <div class="pop-section">
+      <div class="pop-section-label">Manipulation Tactics</div>
+      <div class="pop-tactics">${tacticsHtml}</div>
+      ${popDefsHtml}
+    </div>
+
+    <div class="pop-section">
+      <div class="pop-section-label">What Works</div>
+      <div class="pop-text">${esc(t.works)}</div>
+    </div>
+
+    <div class="pop-section">
+      <div class="pop-section-label">What Escalates</div>
+      <div class="pop-text">${esc(t.escalates)}</div>
+    </div>
+
+    <div class="pop-section">
+      <div class="pop-section-label">Known Examples</div>
+      <div class="pop-ex-row"><span class="pop-ex-kind">Real ♂</span>${exTag(t.examples.real.m)}</div>
+      <div class="pop-ex-row"><span class="pop-ex-kind">Real ♀</span>${exTag(t.examples.real.f)}</div>
+      <div class="pop-ex-row"><span class="pop-ex-kind">Fiction ♂</span>${exTag(t.examples.fictional.m, '⚡ ')}</div>
+      <div class="pop-ex-row"><span class="pop-ex-kind">Fiction ♀</span>${exTag(t.examples.fictional.f, '⚡ ')}</div>
+    </div>
+
+    <button class="pop-close" onclick="closePopover()">Close</button>`;
+
+  document.getElementById('popoverOverlay').classList.add('open');
+}
+
+function closePopover(e) {
+  if(e&&e.target!==document.getElementById('popoverOverlay')) return;
+  document.getElementById('popoverOverlay').classList.remove('open');
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  load(); recomputeScore(); initHome();
+});
+</script>
+<footer style="text-align:center;padding:24px 20px 32px;font-size:12px;color:#666666;">Created by Yukiko • Built with HTML5, JavaScript, and AI assistance.</footer>
+</body>
+</html>
